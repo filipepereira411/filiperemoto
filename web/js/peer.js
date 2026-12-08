@@ -377,6 +377,7 @@
           break;
         case "file":
           this.emit("file", data);
+          if (data.url) this.emit("photo", { name: data.name, url: data.url, from: data.fromName, mine: false, ts: data.ts });
           break;
         case "screen-start":
           this.emit("screen-start", data);
@@ -416,15 +417,16 @@
     }
 
     sendFile(file) {
-      const readers = this._writableConns();
-      if (!readers.length) { this.fail("Sem ligação para enviar o ficheiro."); return; }
-      const meta = { t: "file-start", name: file.name, type: file.type, from: this.name };
-      this.broadcast("file", { name: file.name, size: file.size, type: file.type });
-      file.arrayBuffer().then((buf) => {
-        readers.forEach((c) => {
-          try { c.send(meta); c.send(buf); } catch { /* ignora */ }
-        });
-      });
+      if (!this.countOthers()) { this.fail("Sem ligação para enviar o ficheiro."); return; }
+      if (file.size > 8 * 1024 * 1024) { this.fail("Ficheiro demasiado grande (máx. 8 MB)."); return; }
+      const reader = new FileReader();
+      reader.onload = () => {
+        // vai como data URL dentro do bus: assim o anfitrião reencaminha para todos
+        this.broadcast("file", { name: file.name, size: file.size, type: file.type, url: reader.result });
+        this.emit("photo", { name: file.name, url: reader.result, mine: true, ts: Date.now() });
+      };
+      reader.onerror = () => this.fail("Não foi possível ler o ficheiro.");
+      reader.readAsDataURL(file);
     }
 
     _writableConns() {

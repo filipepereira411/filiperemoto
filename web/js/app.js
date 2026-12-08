@@ -68,10 +68,16 @@
     } catch {
       const ta = document.createElement("textarea");
       ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
       document.body.appendChild(ta);
       ta.select();
-      try { document.execCommand("copy"); status("copiado"); return true; } catch { return false; }
-    } finally { /* limpeza abaixo */ }
+      let ok = false;
+      try { ok = document.execCommand("copy"); } catch { ok = false; }
+      ta.remove();
+      status(ok ? "copiado" : "não foi possível copiar");
+      return ok;
+    }
   }
 
   function beep() {
@@ -192,7 +198,10 @@
     beep();
   });
 
-  Room.on("file", (f) => status("a receber " + (f.name || "ficheiro") + "…"));
+  Room.on("file", (f) => {
+    if (f.from === Room.deviceId) return;
+    status("a receber " + (f.name || "ficheiro") + "…");
+  });
 
   function renderPhotos() {
     $("#photo-count").textContent = APP.photos.length + (APP.photos.length === 1 ? " foto" : " fotos");
@@ -210,10 +219,6 @@
       const file = input.files && input.files[0];
       if (!file) return;
       Room.sendFile(file);
-      if (file.type.startsWith("image/")) {
-        APP.photos.unshift({ name: file.name, url: URL.createObjectURL(file), ts: Date.now() });
-        renderPhotos();
-      }
       input.value = "";
       status("enviado: " + file.name);
     });
