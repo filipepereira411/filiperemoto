@@ -52,6 +52,7 @@ dispositivo C ─┘
 ## Estrutura
 
 ```
+server.js           servidor local sem dependências (serve web/ em localhost)
 web/                página publicada (HTML+CSS+JS, sem build)
   index.html        ecrã do código + aplicação
   css/app.css       estilo Fluent (claro/escuro, telemóvel primeiro)
@@ -59,9 +60,10 @@ web/                página publicada (HTML+CSS+JS, sem build)
   js/app.js         interface
   vendor/peerjs*    biblioteca de sinalização/WebRTC (vendorizada)
   sw.js, manifest   instalação como app em qualquer telemóvel
-pc/                 serviço do PC (serve a página localmente e faz de agente)
-android/            projeto do .apk (WebView + código pessoal pré-preenchido)
-tools/              scripts de compilação (.exe e .apk)
+android/            projeto do .apk (WebView + link pessoal pré-aberto)
+  AndroidManifest.xml
+  java/com/filiperemoto/MainActivity.java
+tools/              build-apk.js, build-exe.js, selftest.js
 vercel.json         publicação estática a partir de web/
 ```
 
@@ -69,11 +71,31 @@ vercel.json         publicação estática a partir de web/
 
 ```powershell
 cd "C:\Users\JCPereira\Desktop\Filipe Pereira\filiperemoto"
-npx serve web          # ou qualquer servidor estático em web/
+npm start              # node server.js → http://localhost:3000
+$env:PORT=8080; node server.js --open
 ```
 
+`server.js` serve a pasta `web/` sem dependências (bloqueia ficheiros ocultos e
+travessias de caminho). Em `http://` de rede local o browser não deixa usar o
+microfone — para chamadas usa `localhost` ou a página publicada.
+
 Abrir duas janelas do browser, gerar o código numa e abrir o link na outra:
-é a melhor forma de testar as duas pontas.
+é a melhor forma de testar as duas pontas. `npm test` verifica referências do
+DOM, ficheiros do service worker e sintaxe, sem browser.
+
+## Compilar as apps
+
+```powershell
+npm run build:apk      # dist/filiperemoto.apk  (aapt2 + d8 + apksigner, sem Gradle)
+npm run build:exe      # dist/filiperemoto.exe  (Node SEA + postject)
+npm.cmd install --no-save postject   # só uma vez, para o .exe
+```
+
+- **`.apk`** — WebView nativa, `minSdk 24`, `targetSdk 36`, assinada com
+  `android/keystore.jks` (gerada automaticamente na primeira compilação).
+  Instala-se em qualquer Android: `adb install -r dist\filiperemoto.apk`.
+- **`.exe`** — embute `web/` e serve em `http://localhost:3000`; abre com
+  `--open`. Não substitui o browser: é a versão "duplo clique" da página.
 
 ## Segurança
 
