@@ -9,6 +9,9 @@
     "start": "node server.js",
     "dev": "node --watch server.js --open",
     "test": "node tools/selftest.js",
+    "agent": "node pc/agent.js --open",
+    "test:agent": "node tools/agent-test.js",
+    "test:exe": "node tools/exe-test.js",
     "build:exe": "node tools/build-exe.js",
     "build:apk": "node tools/build-apk.js"
   },

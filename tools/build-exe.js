@@ -1,7 +1,7 @@
 /* ============================================================
-   build-exe.js — gera dist/filiperemoto.exe (Windows)
-   Empacota web/ dentro de um único executável Node (SEA).
-   Requer: node >= 20 e o pacote `postject` (npm i --no-save postject)
+   build-exe.js — gera dist/filiperemoto.exe (agente LAN, Windows)
+   Embute pc/agent.js + pc/web/ + pc/worker.ps1 num único
+   executável Node (SEA).  Requer: postject (npm i --no-save postject)
    ============================================================ */
 "use strict";
 
@@ -10,7 +10,11 @@ const path = require("path");
 const { spawnSync } = require("child_process");
 
 const ROOT = path.join(__dirname, "..");
-const WEB = path.join(ROOT, "web");
+const PANEL = path.join(ROOT, "pc", "web");
+const AGENT = path.join(ROOT, "pc", "agent.js");
+const WORKER = path.join(ROOT, "pc", "worker.ps1");
+const HELPER_CS = path.join(ROOT, "pc", "frctl.cs");
+const HELPER_EXE = path.join(ROOT, "pc", "frctl.exe");
 const BUILD = path.join(ROOT, "build");
 const DIST = path.join(ROOT, "dist");
 
@@ -27,127 +31,84 @@ function run(cmd, args) {
   return r;
 }
 
-/* ---------- 1. juntar a pasta web/ ---------- */
-step("embutir web/ no executável");
+/* ---------- 1. compilar o motor de entrada (frctl.exe) ---------- */
+step("compilar pc/frctl.exe (captura + entrada)");
+if (!fs.existsSync(HELPER_CS)) die("pc/frctl.cs em falta");
+
+const CSC = [
+  "C:\\Windows\\Microsoft.NET\\Framework64\\v4.0.30319\\csc.exe",
+  "C:\\Windows\\Microsoft.NET\\Framework\\v4.0.30319\\csc.exe",
+].find((p) => fs.existsSync(p));
+if (!CSC) die("csc.exe do .NET Framework não encontrado");
+
+const csTime = fs.statSync(HELPER_CS).mtimeMs;
+const needsBuild = !fs.existsSync(HELPER_EXE) || fs.statSync(HELPER_EXE).mtimeMs < csTime;
+if (needsBuild) {
+  const r = spawnSync(CSC, ["/nologo", "/optimize+", "/r:System.Drawing.dll", "/out:" + HELPER_EXE, HELPER_CS], {
+    windowsHide: true,
+    encoding: "utf8",
+  });
+  if (r.status !== 0) { console.error(r.stdout || "", r.stderr || ""); die("falhou a compilar frctl.cs"); }
+  console.log("  compilado: " + (fs.statSync(HELPER_EXE).size / 1024).toFixed(0) + " KB");
+} else {
+  console.log("  já estava compilado");
+}
+
+/* ---------- 2. juntar painel + worker ---------- */
+step("embutir pc/web, worker.ps1 e frctl.exe");
+if (!fs.existsSync(AGENT)) die("pc/agent.js em falta");
+if (!fs.existsSync(WORKER)) die("pc/worker.ps1 em falta");
+
 const files = {};
 (function walk(dir) {
   for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
     const abs = path.join(dir, e.name);
     if (e.isDirectory()) { walk(abs); continue; }
-    const rel = "/" + path.relative(WEB, abs).split(path.sep).join("/");
+    const rel = "/" + path.relative(PANEL, abs).split(path.sep).join("/");
     files[rel] = fs.readFileSync(abs).toString("base64");
   }
-})(WEB);
+})(PANEL);
 
 const count = Object.keys(files).length;
-if (!count) die("a pasta web/ está vazia");
-console.log("  " + count + " ficheiros");
+if (!count) die("a pasta pc/web está vazia");
+if (!files["/index.html"]) die("pc/web/index.html em falta");
+console.log("  " + count + " ficheiro(s) do painel + worker.ps1");
 
-/* ---------- 2. escrever o programa ---------- */
-step("gerar build/app.js");
+/* ---------- 3. gerar o programa ---------- */
+step("gerar build/app.js (agente + painel)");
 fs.rmSync(BUILD, { recursive: true, force: true });
 fs.mkdirSync(BUILD, { recursive: true });
 fs.mkdirSync(DIST, { recursive: true });
 
-const program = `"use strict";
-/* Filipe Remoto — executável autónomo. Gerado por tools/build-exe.js */
-const http = require("http");
-const os = require("os");
-const { exec } = require("child_process");
-
-const FILES = ${JSON.stringify(files)};
-const PORT = Number(process.env.PORT || 3000);
-const OPEN = process.argv.includes("--open");
-
-const MIME = {
-  ".html": "text/html; charset=utf-8",
-  ".css": "text/css; charset=utf-8",
-  ".js": "text/javascript; charset=utf-8",
-  ".json": "application/json; charset=utf-8",
-  ".webmanifest": "application/manifest+json; charset=utf-8",
-  ".svg": "image/svg+xml",
-  ".png": "image/png",
-  ".jpg": "image/jpeg",
-  ".webp": "image/webp",
-  ".ico": "image/x-icon",
-  ".woff2": "font/woff2"
+const embedded = {
+  files,
+  worker: fs.readFileSync(WORKER).toString("base64"),
+  helper: fs.readFileSync(HELPER_EXE).toString("base64"),
 };
 
-function fileFor(urlPath) {
-  let p;
-  try { p = decodeURIComponent(urlPath.split("?")[0].split("#")[0]); } catch { return null; }
-  if (p === "/" || p === "") p = "/index.html";
-  if (p.split("/").some((s) => s.startsWith("."))) return null;
-  if (!Object.prototype.hasOwnProperty.call(FILES, p)) return "/index.html";
-  return p;
-}
-
-const server = http.createServer((req, res) => {
-  if (req.method !== "GET" && req.method !== "HEAD") {
-    res.writeHead(405, { Allow: "GET, HEAD" }); res.end("Método não permitido"); return;
-  }
-  if (req.url === "/health") {
-    res.writeHead(200, { "Content-Type": "application/json" });
-    res.end(JSON.stringify({ ok: true, uptime: process.uptime() }));
-    return;
-  }
-  const key = fileFor(req.url);
-  if (!key) { res.writeHead(403); res.end("Acesso negado"); return; }
-
-  const body = Buffer.from(FILES[key], "base64");
-  const ext = key.slice(key.lastIndexOf(".")).toLowerCase();
-  res.writeHead(200, {
-    "Content-Type": MIME[ext] || "application/octet-stream",
-    "Content-Length": body.length,
-    "Cache-Control": key.endsWith("sw.js") || key.startsWith("/js/") ? "no-cache" : "public, max-age=300",
-    "X-Content-Type-Options": "nosniff",
-    "Referrer-Policy": "no-referrer"
-  });
-  if (req.method === "HEAD") { res.end(); return; }
-  res.end(body);
-  console.log("  " + (req.method === "GET" ? 200 : 200) + "  " + req.url);
-});
-
-server.on("error", (e) => {
-  if (e.code === "EADDRINUSE") {
-    console.error("\\n✗ Porta " + PORT + " ocupada. Usa: set PORT=8080 & filiperemoto.exe\\n");
-    process.exit(1);
-  }
-  throw e;
-});
-
-server.listen(PORT, () => {
-  console.log("\\n  Filipe Remoto — Ligação ao Telefone (executável)");
-  console.log("  ─────────────────────────────────────────────");
-  console.log("  Este PC   : http://localhost:" + PORT);
-  for (const list of Object.values(os.networkInterfaces())) {
-    for (const net of list || []) {
-      if (net.family === "IPv4" && !net.internal) console.log("  Rede local: http://" + net.address + ":" + PORT);
-    }
-  }
-  console.log("\\n  Gera o teu código na página e partilha o link.");
-  console.log("  Ctrl+C para parar.\\n");
-  if (OPEN && process.platform === "win32") exec('start "" "http://localhost:' + PORT + '"');
-});
+const program = `"use strict";
+/* Filipe Remoto — agente LAN autónomo. Gerado por tools/build-exe.js */
+globalThis.__FR_EMBEDDED__ = ${JSON.stringify(embedded)};
+globalThis.__FR_EXE__ = true;
+${fs.readFileSync(AGENT, "utf8")}
 `;
 fs.writeFileSync(path.join(BUILD, "app.js"), program, "utf8");
 
-/* ---------- 3. preparar o blob (SEA) ---------- */
+/* ---------- 4. blob SEA ---------- */
 step("preparar o blob do Node (sea-config)");
-const seaConfig = {
+fs.writeFileSync(path.join(BUILD, "sea-config.json"), JSON.stringify({
   main: path.join(BUILD, "app.js"),
   output: path.join(BUILD, "sea-prep.blob"),
   disableExperimentalSEAWarning: true,
-};
-fs.writeFileSync(path.join(BUILD, "sea-config.json"), JSON.stringify(seaConfig, null, 2));
+}, null, 2));
 run(process.execPath, ["--experimental-sea-config", path.join(BUILD, "sea-config.json")]);
 
-/* ---------- 4. copiar o node.exe ---------- */
+/* ---------- 5. copiar node.exe ---------- */
 step("copiar node.exe");
 const exe = path.join(DIST, "filiperemoto.exe");
 fs.copyFileSync(process.execPath, exe);
 
-/* ---------- 5. injetar o blob ---------- */
+/* ---------- 6. injetar blob ---------- */
 step("injetar o blob (postject)");
 const postject = path.join(ROOT, "node_modules", "postject", "dist", "cli.js");
 if (!fs.existsSync(postject)) die("postject em falta. Corre: npm.cmd install --no-save postject");
@@ -157,5 +118,6 @@ run(process.execPath, [postject, exe, "NODE_SEA_BLOB", path.join(BUILD, "sea-pre
 
 const mb = (fs.statSync(exe).size / 1048576).toFixed(1);
 console.log(`\n✓ EXE pronto: ${exe}  (${mb} MB)`);
-console.log("  Duplo clique, ou: .\\dist\\filiperemoto.exe --open");
-console.log("  Nota: não está assinado — o Windows pode mostrar um aviso de segurança na primeira execução.");
+console.log("  Correr:  .\\dist\\filiperemoto.exe --open");
+console.log("  Opções:  --port 8080   --pin 1234");
+console.log("  Nota: não está assinado — o Windows avisa na primeira execução.");

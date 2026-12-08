@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0f6cbd">
+<title>Filipe Remoto — Agente LAN</title>
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+
+<header class="bar">
+  <span class="mark">FR</span>
+  <div class="bar-text">
+    <strong>Filipe Remoto</strong>
+    <span class="muted mono" id="hdr-host">agente LAN</span>
+  </div>
+  <span class="spacer"></span>
+  <span class="chip mono" id="hdr-screen">—</span>
+  <span class="chip mono" id="hdr-pin">PIN desligado</span>
+</header>
+
+<main>
+
+  <!-- ---------- este PC ---------- -->
+  <section class="card">
+    <h2>Este PC</h2>
+    <div class="kv"><span>Nome</span><strong id="me-name">—</strong></div>
+    <div class="kv"><span>Sistema</span><strong id="me-os">—</strong></div>
+    <div class="kv"><span>Ecrã</span><strong id="me-screen">—</strong></div>
+    <div class="kv"><span>Rede</span><strong class="mono" id="me-subnet">—</strong></div>
+
+    <p class="label">Endereço para abrir noutro PC da rede</p>
+    <div class="row">
+      <output class="mono big" id="me-url">—</output>
+      <button class="btn" id="btn-copy">Copiar</button>
+    </div>
+    <p class="hint" id="me-ips"></p>
+  </section>
+
+  <!-- ---------- rede ---------- -->
+  <section class="card">
+    <div class="card-head">
+      <h2>PCs na rede</h2>
+      <button class="btn primary" id="btn-scan">Procurar PCs</button>
+    </div>
+    <p class="hint" id="scan-hint">Varre 1 a 254 endereços à procura de agentes ligados nesta rede.</p>
+    <ul class="hosts" id="hosts"></ul>
+  </section>
+
+  /* ---------- ligar a um IP à mão (inclui VPN: 26.x, 100.x) ---------- */
+  <section class="card">
+    <div class="card-head">
+      <h2>Ligar por endereço</h2>
+    </div>
+    <div class="row">
+      <input class="input mono" id="manual-ip" placeholder="26.22.143.196  ou  192.168.1.99" spellcheck="false">
+      <button class="btn primary" id="btn-manual">Ligar</button>
+    </div>
+    <p class="hint">Radmin VPN, Tailscale, ZeroTier: usa o IP que essa rede te dá — funciona fora de casa.</p>
+  </section>
+
+  <!-- ---------- visor ---------- -->
+  <section class="card viewer" id="viewer">
+    <div class="card-head">
+      <h2 id="view-title">Ecrã remoto</h2>
+      <div class="tools">
+        <label class="switch"><input type="checkbox" id="ctl"><span></span>Controlar</label>
+        <label class="inline">FPS <input type="range" id="fps" min="1" max="15" value="6"></label>
+        <label class="inline">Qual. <input type="range" id="q" min="25" max="90" step="5" value="55"></label>
+        <button class="btn" id="btn-full">Ecrã inteiro</button>
+        <button class="btn" id="btn-stop">Parar</button>
+      </div>
+    </div>
+
+    <div class="screen" id="screen-wrap">
+      <canvas id="screen" tabindex="0"></canvas>
+      <div class="overlay" id="overlay"><p id="overlay-text">Escolhe um PC na lista acima — ou controla este mesmo.</p></div>
+    </div>
+
+    <div class="tools bottom">
+      <input class="input" id="text" placeholder="Escrever no PC remoto…">
+      <button class="btn" id="btn-text">Enviar texto</button>
+      <span class="spacer"></span>
+      <span class="mono muted" id="stats">—</span>
+    </div>
+  </section>
+
+  <details class="card">
+    <summary>Segurança e limites</summary>
+    <p class="hint">Enquanto este agente corre, qualquer PC da tua rede pode ver e controlar este
+      ecrã. Para exigir uma chave, arranca com <code>--pin 1234</code>.</p>
+    <p class="hint">O Ctrl+Alt+Del não pode ser enviado por software. Os atalhos do browser
+      (Ctrl+W, Ctrl+T) ficam no browser. Funciona na sessão do utilizador com sessão iniciada.</p>
+  </details>
+
+</main>
+
+<footer class="status"><span class="mono" id="status">pronto</span></footer>
+
+<script src="app.js" defer></script>
+</body>
+</html>

@@ -63,7 +63,13 @@ web/                página publicada (HTML+CSS+JS, sem build)
 android/            projeto do .apk (WebView + link pessoal pré-aberto)
   AndroidManifest.xml
   java/com/filiperemoto/MainActivity.java
-tools/              build-apk.js, build-exe.js, selftest.js
+pc/                 agente para PC (Windows): ver e controlar outro PC na rede
+  agent.js          servidor do agente (HTTP + frames por SSE, sem dependências)
+  frctl.cs          captura de ecrã e rato/teclado (compilado para frctl.exe)
+  worker.ps1        alternativa em PowerShell, se não houver csc.exe
+  web/              painel do agente (lista de PCs, visor, controlo)
+tools/              build-apk.js, build-exe.js, selftest.js,
+                    agent-test.js, exe-test.js
 vercel.json         publicação estática a partir de web/
 ```
 
@@ -83,19 +89,58 @@ Abrir duas janelas do browser, gerar o código numa e abrir o link na outra:
 é a melhor forma de testar as duas pontas. `npm test` verifica referências do
 DOM, ficheiros do service worker e sintaxe, sem browser.
 
+## Agente para PC (ver e controlar outro PC na rede)
+
+O agente é para **PC → PC na mesma rede** (e também por VPN). Abre no PC a
+controlar e mostra logo o endereço desse PC:
+
+```powershell
+dist\filiperemoto.exe --open          # abre http://192.168.1.88:8080
+dist\filiperemoto.exe --port 8081 --pin 1234
+node pc/agent.js --open               # em desenvolvimento
+```
+
+O painel mostra:
+
+- **Este PC** — nome, sistema, ecrã e o endereço onde os outros PC se ligam
+  (`http://192.168.1.88:8080`), mais as outras IPs (Wi-Fi, Radmin VPN, Tailscale).
+- **PCs na rede** — *Procurar PCs* varre `192.168.1.1` até `.254` à procura de
+  agentes ligados; a lista mostra o IP e o nome de cada um. O teu próprio PC
+  aparece marcado como *este PC*, por isso também te podes controlar a ti próprio.
+- **Ligar por endereço** — para redes VPN, onde o varrimento não chega:
+  `26.22.143.196` (Radmin VPN) ou `100.x.x.x` (Tailscale).
+- **Ecrã remoto** — vê o ecrã do PC escolhido e, com *Controlar* ligado, usa rato,
+  roda, teclado e a caixa de texto para escrever.
+
+Notas:
+
+- A captura é feita em `pc/frctl.exe`, compilado uma vez a partir de `pc/frctl.cs`
+  com o `csc.exe` do .NET Framework (~80 ms por fotograma, ~12 fps possíveis).
+  Sem `csc.exe`, o agente recorre ao `worker.ps1` (PowerShell): funciona, mas
+  arranca muito mais devagar em algumas máquinas.
+- `--pin 1234` passa a exigir a chave para ver/controlar (o painel pede-a uma vez).
+- `Ctrl+Alt+Del` não pode ser enviado por software, e os atalhos do próprio browser
+  (`Ctrl+W`, `Ctrl+T`, `F5`) ficam no browser.
+- O agente corre na sessão do utilizador com sessão iniciada: se o PC estiver
+  bloqueado ou sem ninguém com sessão aberta, não há imagem.
+- Enquanto corre sem `--pin`, qualquer PC da rede pode ver e controlar esse ecrã.
+
 ## Compilar as apps
 
 ```powershell
 npm run build:apk      # dist/filiperemoto.apk  (aapt2 + d8 + apksigner, sem Gradle)
 npm run build:exe      # dist/filiperemoto.exe  (Node SEA + postject)
 npm.cmd install --no-save postject   # só uma vez, para o .exe
+npm run test:agent     # testa o agente (ecrã, frames, input, varrimento)
+npm run test:exe       # testa o executável já compilado
 ```
 
 - **`.apk`** — WebView nativa, `minSdk 24`, `targetSdk 36`, assinada com
   `android/keystore.jks` (gerada automaticamente na primeira compilação).
   Instala-se em qualquer Android: `adb install -r dist\filiperemoto.apk`.
-- **`.exe`** — embute `web/` e serve em `http://localhost:3000`; abre com
-  `--open`. Não substitui o browser: é a versão "duplo clique" da página.
+- **`.exe`** — agente LAN para Windows: embute o painel, o `agent.js`, o
+  `worker.ps1` e o motor `frctl.exe`. Arranca e serve o painel no próprio PC
+  (`--open` para abrir o browser). Não é a página: a página é o site publicado.
 
 ## Segurança
 
