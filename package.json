@@ -1,0 +1,16 @@
+{
+  "name": "filiperemoto",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Ligação ao telefone + controlo remoto do PC numa só interface (web, .exe e .apk).",
+  "type": "commonjs",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "start": "node pc/filiperemoto.js",
+    "dev": "node --watch pc/filiperemoto.js",
+    "build:exe": "node tools/build-exe.js",
+    "build:apk": "node tools/build-apk.js",
+    "test": "node tools/selftest.js"
+  },
+  "license": "MIT"
+}

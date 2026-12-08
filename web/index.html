@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f6cbd">
+<meta name="description" content="Gera o teu código pessoal e liga telemóvel e PC: mensagens, fotografias, chamadas e ecrã partilhado.">
+<title>Filipe Remoto — o teu código pessoal</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/icon.svg">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+
+<svg class="sprite" aria-hidden="true" focusable="false">
+  <symbol id="i-screen" viewBox="0 0 24 24"><path d="M3 5.5A1.5 1.5 0 0 1 4.5 4h15A1.5 1.5 0 0 1 21 5.5v10a1.5 1.5 0 0 1-1.5 1.5H13v2h3v2H8v-2h3v-2H4.5A1.5 1.5 0 0 1 3 15.5v-10Zm2 .5v9h14V6H5Z"/></symbol>
+  <symbol id="i-messages" viewBox="0 0 24 24"><path d="M4 4h16a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H9l-5 3.5V6a2 2 0 0 1 2-2Zm0 2v11.1L7.3 15H20V6H4Z"/><rect x="7" y="8" width="6" height="1.6" rx=".8"/><rect x="7" y="11.4" width="10" height="1.6" rx=".8"/></symbol>
+  <symbol id="i-calls" viewBox="0 0 24 24"><path d="M7.4 3h2.1a1.5 1.5 0 0 1 1.47 1.2l.7 3.1a1.5 1.5 0 0 1-.75 1.65l-2.2 1.15a12.3 12.3 0 0 0 5.38 5.38l1.15-2.2a1.5 1.5 0 0 1 1.65-.75l3.1.7A1.5 1.5 0 0 1 21 14.7v2.1A3.2 3.2 0 0 1 17.8 20C10.2 20 4 13.8 4 6.2A3.2 3.2 0 0 1 7.2 3h.2Z"/></symbol>
+  <symbol id="i-photos" viewBox="0 0 24 24"><path d="M4.5 4h15A1.5 1.5 0 0 1 21 5.5v13A1.5 1.5 0 0 1 19.5 20h-15A1.5 1.5 0 0 1 3 18.5v-13A1.5 1.5 0 0 1 4.5 4Zm0 2v7.2l3.6-3.6a1.5 1.5 0 0 1 2.1 0l1.9 1.9 3-3a1.5 1.5 0 0 1 2.1 0L19 10.3V6H4.5Z"/><circle cx="9" cy="8.2" r="1.5"/></symbol>
+  <symbol id="i-link" viewBox="0 0 24 24"><path d="M9.5 7.5H7a4.5 4.5 0 0 0 0 9h2.5V18H7A6 6 0 0 1 7 6h2.5v1.5Zm5 0H17A6 6 0 0 1 17 18h-2.5v-1.5H17a4.5 4.5 0 0 0 0-9h-2.5V7.5Z"/><rect x="8" y="10.9" width="8" height="2.2" rx="1.1"/></symbol>
+  <symbol id="i-settings" viewBox="0 0 24 24"><path d="M12 8.6A3.4 3.4 0 1 0 12 15.4 3.4 3.4 0 0 0 12 8.6Zm0 2A1.4 1.4 0 1 1 12 13.4 1.4 1.4 0 0 1 12 10.6Z"/><path d="m9.9 2.4-.5 1.8a7.9 7.9 0 0 0-1.2.7l-1.7-.8-1.7 3 1.3 1.3a7.7 7.7 0 0 0 0 1.5L4.8 17.2l1.7 3 1.7-.8c.4.3.8.5 1.2.7l.5 1.8h3.4l.5-1.8c.4-.2.8-.4 1.2-.7l1.7.8 1.7-3-1.3-1.3a7.7 7.7 0 0 0 0-1.5l1.3-1.3-1.7-3-1.7.8a7.9 7.9 0 0 0-1.2-.7l-.5-1.8H9.9Z" fill-rule="evenodd"/></symbol>
+  <symbol id="i-battery" viewBox="0 0 24 24"><path d="M4 8h13a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1Zm0 1.4v5.2h12.8V9.4H4Z"/><path d="M20.5 10.2v3.6c.9-.2 1.3-.9 1.3-1.8s-.4-1.6-1.3-1.8Z"/></symbol>
+  <symbol id="i-send" viewBox="0 0 24 24"><path d="M3.2 4.3 21 12 3.2 19.7l2.6-6.6 9.4-1.1-9.4-1.1-2.6-6.6Z"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M12 4a8 8 0 1 1-7.6 5.5h2.2A6 6 0 1 0 12 6v3L7.5 5 12 1v3Z"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="m6.4 5 5.6 5.6L17.6 5 19 6.4 13.4 12 19 17.6 17.6 19 12 13.4 6.4 19 5 17.6 10.6 12 5 6.4 6.4 5Z"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><path d="M9 3h9a3 3 0 0 1 3 3v9h-2V6a1 1 0 0 0-1-1H9V3ZM3 9h9a3 3 0 0 1 3 3v9H5a2 2 0 0 1-2-2V9Zm2 1.5V19h8.5v-7a1.5 1.5 0 0 0-1.5-1.5H5Z"/></symbol>
+  <symbol id="i-share" viewBox="0 0 24 24"><path d="M12 2 17 7l-1.4 1.4L13 5.8V15h-2V5.8L8.4 8.4 7 7l5-5ZM4 12h2v7h12v-7h2v8a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-8Z"/></symbol>
+  <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 3 6.5 8.5 7.9 9.9 11 6.8V16h2V6.8l3.1 3.1 1.4-1.4L12 3ZM4 17h2v3h12v-3h2v4a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-4Z"/></symbol>
+</svg>
+
+<!-- ================= ECRÃ INICIAL: código pessoal ================= -->
+<section id="home" class="home">
+  <div class="home-card">
+
+    <div class="home-brand">
+      <span class="brand-mark"><svg><use href="#i-link"/></svg></span>
+      <div>
+        <h1>Filipe Remoto</h1>
+        <p class="muted">Telemóvel ligado ao PC, em dois cliques</p>
+      </div>
+    </div>
+
+    <!-- 1. gerar -->
+    <div id="step-generate">
+      <button id="btn-generate" class="btn primary big">Gerar o meu código pessoal</button>
+      <p class="home-note">Cria um código e um link só teus. Quem os receber liga-se a ti —
+         e tu ligas-te a quem os gerar do outro lado.</p>
+    </div>
+
+    <!-- 2. mostrar código + link -->
+    <div id="step-share" hidden>
+      <p class="home-label">O teu código pessoal</p>
+      <div class="code-row">
+        <output id="my-code" class="big-code">·········</output>
+        <button class="icon-btn" id="btn-copy-code" title="Copiar código"><svg><use href="#i-copy"/></svg></button>
+      </div>
+
+      <p class="home-label">O teu link pessoal</p>
+      <div class="code-row">
+        <output id="my-link" class="mono link-out">—</output>
+        <button class="icon-btn" id="btn-copy-link" title="Copiar link"><svg><use href="#i-copy"/></svg></button>
+        <button class="icon-btn" id="btn-share-link" title="Partilhar"><svg><use href="#i-share"/></svg></button>
+      </div>
+
+      <p class="home-note"><span id="host-state">à espera que alguém se ligue…</span></p>
+
+      <button class="btn" id="btn-qr">Mostrar código QR</button>
+      <div id="qr-wrap" class="qr-wrap" hidden><img id="qr-img" alt="Código QR do link pessoal"></div>
+    </div>
+
+    <!-- 3. ligar-me a outro código -->
+    <div id="step-join" class="join">
+      <p class="home-label">Ou liga-te ao código de outra pessoa</p>
+      <div class="join-row">
+        <input id="in-code" class="input mono" placeholder="XXXX-XXXX" autocomplete="off" spellcheck="false" maxlength="12">
+        <button id="btn-join" class="btn primary">Ligar</button>
+      </div>
+      <div id="home-error" class="alert bad" hidden></div>
+    </div>
+
+    <div id="call-offer" class="call-offer" hidden>
+      <strong>Chamada a entrar</strong>
+      <div class="call-btns">
+        <button class="btn primary" id="btn-accept">Atender</button>
+        <button class="btn" id="btn-reject">Recusar</button>
+      </div>
+    </div>
+
+    <p class="home-foot muted">O código e o link são teus: podes gerar outro quando quiseres.
+       Nada fica guardado em servidores nossos.</p>
+  </div>
+</section>
+
+<!-- ================= APLICAÇÃO ================= -->
+<div id="app" class="shell hidden">
+
+  <nav class="rail" aria-label="Secções">
+    <button class="rail-btn is-active" data-tab="messages" title="Mensagens"><svg><use href="#i-messages"/></svg><span>Mensagens</span></button>
+    <button class="rail-btn" data-tab="photos" title="Fotografias"><svg><use href="#i-photos"/></svg><span>Fotos</span></button>
+    <button class="rail-btn" data-tab="screen" title="Ecrã"><svg><use href="#i-screen"/></svg><span>Ecrã</span></button>
+    <button class="rail-btn" data-tab="calls" title="Chamadas"><svg><use href="#i-calls"/></svg><span>Chamadas</span></button>
+    <div class="rail-gap"></div>
+    <button class="rail-btn" data-tab="settings" title="Definições"><svg><use href="#i-settings"/></svg><span>Definições</span></button>
+  </nav>
+
+  <div class="content">
+    <header class="topbar">
+      <div class="device">
+        <span class="dot" id="st-dot"></span>
+        <div class="device-text">
+          <strong id="st-peer">Sem ligação</strong>
+          <span class="muted mono" id="st-detail">à espera</span>
+        </div>
+      </div>
+      <div class="topbar-meta">
+        <span class="chip" id="st-code">—</span>
+        <button class="chip chip-btn" id="st-share" title="Copiar o meu link"><svg><use href="#i-share"/></svg>partilhar</button>
+      </div>
+      <div class="topbar-actions">
+        <button class="icon-btn" id="btn-back" title="Voltar ao código"><svg><use href="#i-close"/></svg></button>
+      </div>
+    </header>
+
+    <!-- ---------- MENSAGENS ---------- -->
+    <section class="panel is-active" id="panel-messages">
+      <div class="panel-head">
+        <h2>Mensagens</h2>
+        <div class="panel-tools"><span class="muted mono" id="msg-info">0 mensagens</span></div>
+      </div>
+      <div class="thread">
+        <div class="thread-empty" id="thread-empty">Gera o teu código e partilha-o, ou liga-te ao código de outra pessoa.</div>
+        <div class="bubbles" id="bubbles" hidden></div>
+        <form class="composer" id="composer" hidden>
+          <label class="icon-btn" for="file-input" title="Enviar fotografia"><svg><use href="#i-upload"/></svg></label>
+          <input type="file" id="file-input" accept="image/*,application/pdf,text/plain" hidden>
+          <input class="input" id="compose-text" placeholder="Escrever mensagem…" autocomplete="off">
+          <button class="icon-btn primary" type="submit" title="Enviar"><svg><use href="#i-send"/></svg></button>
+        </form>
+      </div>
+    </section>
+
+    <!-- ---------- FOTOGRAFIAS ---------- -->
+    <section class="panel" id="panel-photos">
+      <div class="panel-head">
+        <h2>Fotografias recebidas</h2>
+        <div class="panel-tools">
+          <label class="btn" for="file-input-2">Enviar foto</label>
+          <input type="file" id="file-input-2" accept="image/*" hidden>
+          <span class="muted" id="photo-count">0</span>
+        </div>
+      </div>
+      <div class="gallery" id="gallery"></div>
+    </section>
+
+    <!-- ---------- ECRÃ ---------- -->
+    <section class="panel" id="panel-screen">
+      <div class="panel-head">
+        <h2>Ecrã partilhado</h2>
+        <div class="panel-tools">
+          <button class="btn primary" id="btn-share-screen">Partilhar o meu ecrã</button>
+          <button class="btn" id="btn-stop-screen">Parar</button>
+        </div>
+      </div>
+      <div class="screen-wrap">
+        <video id="remote-screen" autoplay playsinline muted></video>
+        <audio id="remote-audio" autoplay></audio>
+        <div class="overlay" id="overlay"><p id="overlay-text">Ninguém está a partilhar o ecrã.</p></div>
+      </div>
+      <p class="hint">A partilha de ecrã funciona do computador para o telemóvel (o browser do
+         telemóvel não deixa partilhar). Para controlar o rato e o teclado do PC precisas do
+         agente <code>.exe</code> ligado ao mesmo código.</p>
+    </section>
+
+    <!-- ---------- CHAMADAS ---------- -->
+    <section class="panel" id="panel-calls">
+      <div class="panel-head">
+        <h2>Chamadas</h2>
+        <div class="panel-tools"><button class="btn primary" id="btn-call">Ligar por voz</button></div>
+      </div>
+      <div class="call-stage" id="call-stage">
+        <p id="call-state" class="muted">Sem chamada ativa.</p>
+        <button class="btn" id="btn-hangup" hidden>Terminar</button>
+      </div>
+      <ul class="list" id="call-list"></ul>
+    </section>
+
+    <!-- ---------- DEFINIÇÕES ---------- -->
+    <section class="panel" id="panel-settings">
+      <div class="panel-head"><h2>Definições</h2></div>
+      <div class="cards">
+        <div class="card">
+          <h3>O meu código</h3>
+          <div class="kv"><span>Código</span><strong class="mono" id="set-code">—</strong></div>
+          <div class="kv"><span>Link</span><strong class="mono" id="set-link">—</strong></div>
+          <div class="kv"><span>Estado</span><strong id="set-state">—</strong></div>
+          <div class="kv"><span>Ligado a</span><strong id="set-peer">—</strong></div>
+          <p class="hint" style="margin-top:10px">Gerar um código novo desliga as ligações atuais.</p>
+          <button class="btn" id="btn-new-code">Gerar código novo</button>
+          <button class="btn" id="btn-copy-all">Copiar código e link</button>
+        </div>
+        <div class="card">
+          <h3>Preferências</h3>
+          <label class="switch"><input type="checkbox" id="pref-dark"><span></span>Tema escuro</label>
+          <label class="switch"><input type="checkbox" id="pref-sound"><span></span>Som nas mensagens</label>
+          <label class="switch"><input type="checkbox" id="pref-autojoin"><span></span>Ligar automaticamente pelo link</label>
+        </div>
+        <div class="card">
+          <h3>Sobre</h3>
+          <p class="hint">Mensagens, fotografias e chamada de voz entre este dispositivo e o de outra
+             pessoa, direto (WebRTC). A sinalização é pública; o conteúdo vai cifrado ponto a ponto.</p>
+          <div class="kv"><span>Versão</span><strong class="mono">1.1.0</strong></div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="statusbar">
+      <span id="sb-left" class="mono">pronto</span>
+      <span class="spacer"></span>
+      <span class="mono">v1.1.0</span>
+    </footer>
+  </div>
+</div>
+
+<script src="vendor/peerjs.min.js" defer></script>
+<script src="js/peer.js" defer></script>
+<script src="js/app.js" defer></script>
+</body>
+</html>

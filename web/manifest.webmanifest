@@ -1,0 +1,17 @@
+{
+  "name": "Filipe Remoto — Ligação ao Telefone",
+  "short_name": "Filipe Remoto",
+  "description": "Mensagens, chamadas, fotografias do telemóvel e ecrã remoto do PC numa só página.",
+  "lang": "pt-PT",
+  "start_url": ".",
+  "scope": ".",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f3f3f3",
+  "theme_color": "#0f6cbd",
+  "categories": ["productivity", "utilities"],
+  "icons": [
+    { "src": "icons/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "icons/icon-maskable.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "maskable" }
+  ]
+}

@@ -1,0 +1,13 @@
+node_modules/
+dist/
+*.exe
+*.apk
+*.aab
+*.keystore
+*.jks
+pc/config.json
+android/build/
+android/.gradle/
+.DS_Store
+Thumbs.db
+.vercel/
