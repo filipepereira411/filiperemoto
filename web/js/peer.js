@@ -68,8 +68,11 @@
       this.hostConn = null;     // cliente -> anfitrião
       this.devices = new Map(); // deviceId -> { id, name, kind, pid, joinedAt }
       this.handlers = new Map();
-      this.calls = new Map();   // pid -> MediaConnection
+      this.calls = new Map();   // pid -> MediaConnection (voz)
       this.localScreen = null;
+      this.screenCalls = new Map(); // pid -> MediaConnection (ecrã)
+      this.sharedPids = new Set();  // pids que já receberam o ecrã
+      this.stopping = false;
 
       this.devices.set(this.deviceId, {
         id: this.deviceId, name: this.name, kind: this.kind, pid: null, joinedAt: Date.now(),
@@ -155,6 +158,9 @@
       this.hostConn = null;
       try { this.calls.forEach((c) => c && c.close && c.close()); } catch { /* ignora */ }
       this.calls.clear();
+      try { this.screenCalls.forEach((c) => c && c.close && c.close()); } catch { /* ignora */ }
+      this.screenCalls.clear();
+      this.sharedPids.clear();
       if (this.localScreen) {
         this.localScreen.getTracks().forEach((t) => t.stop());
         this.localScreen = null;
@@ -282,6 +288,7 @@
       const list = Array.from(this.devices.values());
       this.emit("devices", list);
       this._fanout({ t: "presence", devices: list });
+      this._shareToNewPeers();
     }
 
     _fanout(obj, exceptId) {
@@ -334,6 +341,7 @@
           (data.devices || []).forEach((d) => { if (d && d.id && d.id !== this.deviceId) merged.set(d.id, d); });
           this.devices = merged;
           this.emit("devices", Array.from(merged.values()));
+          this._shareToNewPeers();
           break;
         }
         case "bus": {
@@ -458,31 +466,70 @@
     }
 
     shareScreen(pids) {
-      if (!navigator.mediaDevices.getDisplayMedia) {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getDisplayMedia) {
         this.fail("Este dispositivo não permite partilhar o ecrã.");
-        return;
+        return null;
       }
-      navigator.mediaDevices.getDisplayMedia({ video: { frameRate: 12 }, audio: false })
-        .then((stream) => {
-          this.localScreen = stream;
-          stream.getVideoTracks()[0].addEventListener("ended", () => this.stopScreen());
-          (pids || []).forEach((pid) => {
-            const call = this.peer.call(pid, stream, { metadata: { kind: "screen", from: this.name } });
-            this.calls.set(pid, call);
-          });
-          this.broadcast("screen-start", {});
-          this.emit("screen-local", { stream });
-        })
-        .catch(() => { /* utilizador cancelou */ });
+      return navigator.mediaDevices.getDisplayMedia({ video: { frameRate: 12 }, audio: false })
+        .then((stream) => this.shareScreenStream(stream, pids))
+        .catch(() => null); // utilizador cancelou
+    }
+
+    // Recebe um stream já obtido (getDisplayMedia tem de ser chamado num gesto do
+    // utilizador; assim a página pode abrir a sala depois de escolher o ecrã).
+    shareScreenStream(stream, pids) {
+      if (!stream) return null;
+      if (this.localScreen) {
+        // já há uma partilha a decorrer: não troca a meio
+        stream.getTracks().forEach((t) => t.stop());
+        return this.localScreen;
+      }
+      this.localScreen = stream;
+      this.sharedPids = new Set();
+      const track = stream.getVideoTracks()[0];
+      if (track) track.addEventListener("ended", () => this.stopScreen());
+
+      (pids || []).forEach((pid) => this._shareTo(pid));
+      this._shareToNewPeers();
+
+      if (this.isHost || (this.hostConn && this.hostConn.open)) this.broadcast("screen-start", {});
+      this.emit("screen-local", { stream });
+      return stream;
+    }
+
+    _shareTo(pid) {
+      if (!pid || !this.localScreen || !this.peer) return;
+      if (this.sharedPids.has(pid)) return;
+      this.sharedPids.add(pid);
+      const call = this.peer.call(pid, this.localScreen, { metadata: { kind: "screen", from: this.name } });
+      this.screenCalls.set(pid, call);
+      const drop = () => { this.screenCalls.delete(pid); this.sharedPids.delete(pid); };
+      call.on("close", drop);
+      call.on("error", drop);
+    }
+
+    // Quem se liga depois do início da partilha também recebe o ecrã.
+    _shareToNewPeers() {
+      if (!this.localScreen || !this.peer) return;
+      this.peersWithPid().forEach((d) => this._shareTo(d.pid));
     }
 
     stopScreen() {
-      if (this.localScreen) {
-        this.localScreen.getTracks().forEach((t) => t.stop());
-        this.localScreen = null;
+      if (this.stopping) return; // o evento "ended" pode voltar a chamar aqui
+      this.stopping = true;
+      try {
+        if (this.localScreen) {
+          this.localScreen.getTracks().forEach((t) => t.stop());
+          this.localScreen = null;
+        }
+        this.screenCalls.forEach((c) => { try { c.close(); } catch { /* ignora */ } });
+        this.screenCalls.clear();
+        this.sharedPids.clear();
+        if (this.isHost || (this.hostConn && this.hostConn.open)) this.broadcast("screen-stop", {});
+        this.emit("screen-local", { stream: null });
+      } finally {
+        this.stopping = false;
       }
-      this.broadcast("screen-stop", {});
-      this.emit("screen-local", { stream: null });
     }
 
     _onIncomingCall(call) {

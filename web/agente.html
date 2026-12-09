@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f6cbd">
+<meta name="description" content="Mostra o ecrã deste PC no telemóvel: abre esta página, carrega em Partilhar e usa o teu código no outro dispositivo.">
+<title>Filipe Remoto — partilhar este ecrã</title>
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/app.css">
+<link rel="stylesheet" href="css/agente.css">
+</head>
+<body>
+
+<svg class="sprite" aria-hidden="true" focusable="false">
+  <symbol id="i-screen" viewBox="0 0 24 24"><path d="M3 5.5A1.5 1.5 0 0 1 4.5 4h15A1.5 1.5 0 0 1 21 5.5v10a1.5 1.5 0 0 1-1.5 1.5H13v2h3v2H8v-2h3v-2H4.5A1.5 1.5 0 0 1 3 15.5v-10Zm2 .5v9h14V6H5Z"/></symbol>
+  <symbol id="i-screen-on" viewBox="0 0 24 24"><path d="M3 5.5A1.5 1.5 0 0 1 4.5 4h15A1.5 1.5 0 0 1 21 5.5v10a1.5 1.5 0 0 1-1.5 1.5H13v2h3v2H8v-2h3v-2H4.5A1.5 1.5 0 0 1 3 15.5v-10Zm2 .5v9h14V6H5Z" opacity=".35"/><path d="M7.2 12.6 6 11.4l3.2-3.2 2.3 2.3 4.4-4.4 1.2 1.2-5.6 5.6-2.3-2.3-2 1.9Z"/></symbol>
+  <symbol id="i-stop" viewBox="0 0 24 24"><path d="M6.5 6.5h11v11h-11z"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><path d="M9 3h9a3 3 0 0 1 3 3v9h-2V6a1 1 0 0 0-1-1H9V3ZM3 9h9a3 3 0 0 1 3 3v9H5a2 2 0 0 1-2-2V9Zm2 1.5V19h8.5v-7a1.5 1.5 0 0 0-1.5-1.5H5Z"/></symbol>
+  <symbol id="i-share" viewBox="0 0 24 24"><path d="M12 2 17 7l-1.4 1.4L13 5.8V15h-2V5.8L8.4 8.4 7 7l5-5ZM4 12h2v7h12v-7h2v8a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-8Z"/></symbol>
+</svg>
+
+<main class="home ag-home">
+  <div class="home-card ag-card">
+
+    <header class="home-brand">
+      <span class="brand-mark"><svg><use href="#i-screen"/></svg></span>
+      <div>
+        <h1>Partilhar este ecrã</h1>
+        <p class="muted">Mostra este computador no telemóvel, sem instalar nada</p>
+      </div>
+      <span class="chip ag-chip"><span class="dot" id="ag-dot"></span><span id="ag-state-text">pronto</span></span>
+    </header>
+
+    <div class="ag-grid">
+      <section class="ag-side">
+        <button id="btn-share" class="btn primary big">
+          <svg><use id="share-icon" href="#i-screen"/></svg>
+          <span id="btn-share-label">Partilhar este ecrã</span>
+        </button>
+
+        <p class="home-note" id="ag-hint">O browser pergunta que ecrã ou janela mostrar. A partilha
+           pára sozinha quando fechares este separador.</p>
+
+        <p class="home-label">O teu código</p>
+        <div class="code-row">
+          <output id="ag-code" class="big-code">········</output>
+          <button class="icon-btn" id="btn-copy-code" title="Copiar código"><svg><use href="#i-copy"/></svg></button>
+        </div>
+
+        <p class="home-label">Link para os outros dispositivos</p>
+        <div class="code-row">
+          <output id="ag-link" class="mono link-out">—</output>
+          <button class="icon-btn" id="btn-copy-link" title="Copiar link"><svg><use href="#i-copy"/></svg></button>
+          <button class="icon-btn" id="btn-share-link" title="Partilhar"><svg><use href="#i-share"/></svg></button>
+        </div>
+
+        <div class="ag-actions">
+          <button class="btn" id="btn-stop" hidden><svg><use href="#i-stop"/></svg> Parar</button>
+          <button class="btn" id="btn-new">Gerar outro código</button>
+          <a class="btn" id="ag-open-site" href="./" target="_blank" rel="noopener">Abrir o site</a>
+        </div>
+
+        <div class="alert bad" id="ag-error" hidden></div>
+      </section>
+
+      <section class="ag-preview">
+        <div class="screen-wrap">
+          <video id="ag-video" autoplay muted playsinline></video>
+          <div class="overlay" id="ag-overlay"><p id="ag-overlay-text">Ainda não estás a partilhar o ecrã.</p></div>
+        </div>
+        <p class="hint" id="ag-viewers">Nenhum dispositivo ligado.</p>
+      </section>
+    </div>
+
+    <p class="home-foot muted">No telemóvel ou noutro PC, abre <strong>filiperemoto.vercel.app</strong> e
+       liga-te a este código. O vídeo vai cifrado ponto a ponto e nada é gravado.
+       Limites desta página: não dá para controlar o rato ou o teclado do PC, e o browser do
+       telemóvel não consegue partilhar o ecrã.</p>
+  </div>
+</main>
+
+<script src="vendor/peerjs.min.js" defer></script>
+<script src="js/peer.js" defer></script>
+<script src="js/agente.js" defer></script>
+</body>
+</html>

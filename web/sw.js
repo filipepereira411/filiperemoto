@@ -1,11 +1,14 @@
 /* Service worker mínimo: permite instalar a app e abrir sem rede (shell em cache). */
-const CACHE = "filiperemoto-v1";
+const CACHE = "filiperemoto-v2";
 const SHELL = [
   "./",
   "index.html",
+  "agente.html",
   "css/app.css",
+  "css/agente.css",
   "js/app.js",
   "js/peer.js",
+  "js/agente.js",
   "vendor/peerjs.min.js",
   "manifest.webmanifest",
   "icons/icon.svg"

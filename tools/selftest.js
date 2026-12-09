@@ -25,6 +25,20 @@ for (const file of ["js/app.js", "js/peer.js"]) {
   }
 }
 
+/* ---------- 1b. página do agente (partilhar este ecrã) ---------- */
+const agHtml = read("agente.html");
+const agIds = new Set([...agHtml.matchAll(/\bid="([^"]+)"/g)].map((m) => m[1]));
+const agSrc = read("js/agente.js");
+for (const id of new Set([...agSrc.matchAll(/\$\("#([A-Za-z0-9_-]+)"\)/g)].map((m) => m[1]))) {
+  if (agIds.has(id)) ok(`js/agente.js: #${id}`);
+  else bad(`js/agente.js: #${id} não existe em agente.html`);
+}
+// símbolos do sprite usados pela página
+for (const m of agHtml.matchAll(/(?:href)="(#[A-Za-z0-9_-]+)"/g)) {
+  if (agIds.has(m[1].slice(1))) ok(`agente.html: símbolo ${m[1]}`);
+  else bad(`agente.html: símbolo ${m[1]} não definido`);
+}
+
 /* ---------- 2. separadores <-> painéis ---------- */
 const tabs = [...html.matchAll(/data-tab="([^"]+)"/g)].map((m) => m[1]);
 for (const t of tabs) {
@@ -44,14 +58,17 @@ for (const f of shell) {
 }
 
 /* ---------- 4. assets referenciados pelo HTML ---------- */
-for (const m of html.matchAll(/(?:src|href)="([^"#:]+)"/g)) {
-  const ref = m[1];
-  if (fs.existsSync(path.join(root, ref))) ok("html: " + ref);
-  else bad("html: referência quebrada " + ref);
+for (const [name, src] of [["index.html", html], ["agente.html", agHtml]]) {
+  for (const m of src.matchAll(/(?:src|href)="([^"#:]+)"/g)) {
+    const ref = m[1];
+    if (ref === "./" || ref.startsWith("//")) continue;
+    if (fs.existsSync(path.join(root, ref))) ok(`${name}: ${ref}`);
+    else bad(`${name}: referência quebrada ${ref}`);
+  }
 }
 
 /* ---------- 5. sintaxe dos scripts ---------- */
-for (const f of ["js/app.js", "js/peer.js", "sw.js"]) {
+for (const f of ["js/app.js", "js/peer.js", "js/agente.js", "sw.js"]) {
   try {
     new Function(read(f).replace(/^\s*\(function \(global\)/, "(function (global)"));
     ok("sintaxe: " + f);

@@ -49,15 +49,45 @@ dispositivo C ─┘
 | Partilhar o ecrã | Do PC (Edge/Chrome) para os outros — o browser do telemóvel não deixa partilhar |
 | Controlar rato/teclado do PC | Só com o agente `.exe` ligado ao mesmo código |
 
+## Página «partilhar este ecrã» (sem instalar nada)
+
+Para mostrar o ecrã deste PC no telemóvel não é preciso o `.exe`: abre
+<https://filiperemoto.vercel.app/agente.html> — ou faz duplo clique em
+**`Abrir Agente.cmd`**, que só abre essa página no browser predefinido (sem
+Node, sem PowerShell, sem `.exe`).
+
+1. Carrega em **Partilhar este ecrã** e escolhe o ecrã ou a janela na janela do
+   browser.
+2. A página mostra o **código** e o **link** (reutiliza o teu código pessoal, se
+   já houver um criado neste PC).
+3. No telemóvel, abre o site normal com esse código/link: o ecrã aparece no
+   separador **Ecrã**.
+
+Detalhes:
+
+- A partilha chega também a quem se ligue **depois** de ela começar (o agente
+  chama cada dispositivo novo à medida que entra).
+- Basta manter o separador aberto; fechá-lo termina a partilha. O browser mostra
+  sempre o aviso de partilha ativa e podes parar por lá ou no botão **Parar**.
+- Limites: é só ver — não controla rato/teclado (para isso continua a haver o
+  agente `.exe`); não usa microfone; o browser do telemóvel não consegue
+  partilhar.
+- Precisa de `https://` (a página publicada serve) ou `localhost`; em `http://`
+  de rede local os browsers não deixam partilhar.
+
 ## Estrutura
 
 ```
 server.js           servidor local sem dependências (serve web/ em localhost)
+Abrir Agente.cmd    atalho: abre a página do agente no browser (Windows)
 web/                página publicada (HTML+CSS+JS, sem build)
   index.html        ecrã do código + aplicação
+  agente.html       página «partilhar este ecrã» (abre no PC a mostrar)
   css/app.css       estilo Fluent (claro/escuro, telemóvel primeiro)
+  css/agente.css    layout da página do agente
   js/peer.js        sala: anfitrião, presença, reencaminhamento, chamadas
   js/app.js         interface
+  js/agente.js      partilha de ecrã a partir do browser
   vendor/peerjs*    biblioteca de sinalização/WebRTC (vendorizada)
   sw.js, manifest   instalação como app em qualquer telemóvel
 android/            projeto do .apk (WebView + link pessoal pré-aberto)
@@ -68,7 +98,7 @@ pc/                 agente para PC (Windows): ver e controlar outro PC na rede
   frctl.cs          captura de ecrã e rato/teclado (compilado para frctl.exe)
   worker.ps1        alternativa em PowerShell, se não houver csc.exe
   web/              painel do agente (lista de PCs, visor, controlo)
-tools/              build-apk.js, build-exe.js, selftest.js,
+tools/              build-apk.js, build-exe.js, selftest.js, room-test.js,
                     agent-test.js, exe-test.js
 vercel.json         publicação estática a partir de web/
 ```
@@ -87,7 +117,8 @@ microfone — para chamadas usa `localhost` ou a página publicada.
 
 Abrir duas janelas do browser, gerar o código numa e abrir o link na outra:
 é a melhor forma de testar as duas pontas. `npm test` verifica referências do
-DOM, ficheiros do service worker e sintaxe, sem browser.
+DOM, ficheiros do service worker e sintaxe, e testa a sala com PeerJS simulado
+(`tools/room-test.js`), incluindo a partilha de ecrã para quem entra depois.
 
 ## Agente para PC (ver e controlar outro PC na rede)
 

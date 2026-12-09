@@ -8,7 +8,8 @@
   "scripts": {
     "start": "node server.js",
     "dev": "node --watch server.js --open",
-    "test": "node tools/selftest.js",
+    "test": "node tools/selftest.js && node tools/room-test.js",
+    "test:room": "node tools/room-test.js",
     "agent": "node pc/agent.js --open",
     "test:agent": "node tools/agent-test.js",
     "test:exe": "node tools/exe-test.js",

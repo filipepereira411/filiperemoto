@@ -1,0 +1,45 @@
+/* ============================================================
+   agente.css — página «partilhar este ecrã»
+   Reutiliza os tokens e componentes de app.css (estilo Fluent).
+   ============================================================ */
+
+.ag-home{padding:24px 20px}
+
+.ag-card{width:min(920px,100%);padding:24px 24px 18px}
+
+.ag-chip{margin-left:auto;align-self:flex-start;flex:none}
+.ag-chip .dot{width:8px;height:8px}
+
+.ag-grid{
+  display:grid;
+  grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);
+  gap:24px;
+  margin-top:4px;
+}
+
+.ag-side,.ag-preview{min-width:0}
+
+.ag-side .home-note{min-height:34px}
+.ag-side .home-label:first-of-type{margin-top:18px}
+
+.btn.big svg{width:19px;height:19px}
+.btn.big:disabled{opacity:.55}
+
+.ag-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.ag-actions .btn{text-decoration:none}
+.ag-actions .btn[hidden]{display:none}
+
+.ag-preview{display:flex;flex-direction:column;gap:8px}
+.ag-preview .screen-wrap{aspect-ratio:16/10;min-height:0;width:100%}
+.ag-preview video{width:100%;height:100%;object-fit:contain;background:#000;display:block}
+.ag-preview .overlay p{margin:0;max-width:26ch}
+.ag-preview .hint{margin:0;text-align:center}
+
+@media (max-width:780px){
+  .ag-home{padding:16px 12px}
+  .ag-card{padding:20px 16px 16px}
+  .ag-grid{grid-template-columns:1fr;gap:18px}
+  .ag-preview .screen-wrap{aspect-ratio:auto;height:34vh}
+  .ag-chip{margin-left:0;order:3;width:100%;justify-content:flex-start}
+  .ag-side .home-note{min-height:0}
+}
