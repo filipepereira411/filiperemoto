@@ -1,0 +1,118 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter", ui-sans-system, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+}
+
+html,
+body {
+  background: #07070d;
+  color: #f4f1ea;
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+::selection {
+  background: rgba(255, 122, 24, 0.35);
+}
+
+/* Fundo estilo Lume: grelha fina + brilhos quentes/frios */
+.lume-bg {
+  background:
+    radial-gradient(900px 520px at 8% -10%, rgba(255, 61, 46, 0.16), transparent 60%),
+    radial-gradient(800px 520px at 105% 115%, rgba(71, 158, 245, 0.08), transparent 55%),
+    radial-gradient(600px 400px at 50% 50%, rgba(255, 122, 24, 0.04), transparent 70%),
+    #07070d;
+}
+.lume-grid {
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
+  background-size: 56px 56px;
+  mask-image: radial-gradient(ellipse 90% 80% at 50% 20%, black 30%, transparent 100%);
+  -webkit-mask-image: radial-gradient(ellipse 90% 80% at 50% 20%, black 30%, transparent 100%);
+}
+
+.grad-fire {
+  background: linear-gradient(120deg, #ff3d2e 0%, #ff7a18 52%, #ffb020 100%);
+}
+.text-grad-fire {
+  background: linear-gradient(120deg, #ff5a3c, #ff9500);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.btn-fire {
+  background: linear-gradient(120deg, #ff3d2e 0%, #ff7a18 55%, #ff9e1a 100%);
+  box-shadow: 0 10px 32px rgba(255, 91, 24, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+  transition: transform 0.12s ease, box-shadow 0.15s ease, filter 0.15s ease;
+}
+.btn-fire:hover:not(:disabled) {
+  filter: brightness(1.08);
+  box-shadow: 0 14px 40px rgba(255, 91, 24, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+}
+.btn-fire:active:not(:disabled) {
+  transform: translateY(1px);
+}
+.btn-fire:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.panel-dark {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.045), rgba(255, 255, 255, 0.015));
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+}
+
+.input-lume {
+  width: 100%;
+  min-height: 46px;
+  padding: 10px 14px 10px 42px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: #f4f1ea;
+  font-size: 15px;
+  outline: none;
+  transition: border-color 0.15s, box-shadow 0.15s, background 0.15s;
+}
+.input-lume::placeholder {
+  color: #6b7086;
+}
+.input-lume:focus {
+  border-color: rgba(255, 140, 40, 0.75);
+  box-shadow: 0 0 0 3px rgba(255, 122, 24, 0.18);
+  background: rgba(255, 255, 255, 0.06);
+}
+
+@keyframes pulse-dot {
+  0%, 100% { opacity: 1; box-shadow: 0 0 0 0 rgba(255, 77, 61, 0.55); }
+  50% { opacity: 0.75; box-shadow: 0 0 0 6px rgba(255, 77, 61, 0); }
+}
+.pulse-dot {
+  animation: pulse-dot 1.8s ease-in-out infinite;
+}
+
+@keyframes wave-dash {
+  to { stroke-dashoffset: -24; }
+}
+.wave-anim {
+  stroke-dasharray: 3 5;
+  animation: wave-dash 1.1s linear infinite;
+}
+
+@keyframes fade-up {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.fade-up {
+  animation: fade-up 0.45s cubic-bezier(0.2, 0.7, 0.3, 1) both;
+}
+
+.big-outline {
+  -webkit-text-stroke: 1px rgba(255, 90, 60, 0.22);
+  color: transparent;
+  user-select: none;
+}
